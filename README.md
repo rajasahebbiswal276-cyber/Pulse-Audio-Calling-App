@@ -1,56 +1,337 @@
-# Welcome to your Expo app 👋
+\# Pulse – Paid Audio Call Application
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
-## Get started
 
-1. Install dependencies
+\## Project Overview
 
-   ```bash
-   npm install
-   ```
 
-2. Start the app
 
-   ```bash
-   npx expo start
-   ```
+Pulse is a small paid audio-call application with mock audio functionality. Users can log in using mock OTP, top up their wallet, and call a seeded listener named Asha.
 
-In the output, you'll find options to open the app in a
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The backend is the source of truth for wallet balance and call billing. Actual audio streaming and third-party audio services are not implemented.
 
-## Get a fresh project
 
-When you're ready, run:
 
-```bash
-npm run reset-project
+\## Technology Stack
+
+
+
+\### Backend
+
+\- Java 21
+
+\- Spring Boot
+
+\- Spring Data JPA
+
+\- SQLite
+
+\- Maven
+
+
+
+\### Mobile / Frontend
+
+\- React Native
+
+\- Expo
+
+\- TypeScript
+
+
+
+\## Project Structure
+
+
+
+\- `pulse-backend/` – Spring Boot backend
+
+\- `pulse-mobile/` – Expo frontend
+
+
+
+\## Prerequisites
+
+
+
+\- Java 21
+
+\- Maven
+
+\- Node.js and npm
+
+\- Expo CLI through npx
+
+
+
+\## Running the Backend
+
+
+
+1\. Open `pulse-backend` in Spring Tool Suite.
+
+2\. Run the Spring Boot application.
+
+3\. Backend URL: `http://localhost:8080`
+
+
+
+The application seeds a test caller and listener on startup.
+
+
+
+\## Test Account
+
+
+
+\- Phone number: `+910000000001`
+
+\- Listener: Asha
+
+\- Initial wallet balance: ₹0
+
+
+
+\## Mock OTP Login
+
+
+
+Request OTP:
+
+
+
+`POST /api/auth/send-otp`
+
+
+
+Request body:
+
+
+
+```json
+
+{
+
+&#x20; "phone": "+910000000001"
+
+}
+
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
 
-### Other setup steps
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+The development API response includes the mock OTP.
 
-## Learn more
 
-To learn more about developing your project with Expo, look at the following resources:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Verify OTP:
 
-## Join the community
 
-Join our community of developers creating universal apps.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`POST /api/auth/verify-otp`
+
+
+
+Request body:
+
+
+
+```json
+
+{
+
+&#x20; "phone": "+910000000001",
+
+&#x20; "otp": "YOUR\_MOCK\_OTP"
+
+}
+
+```
+
+
+
+\## Wallet
+
+
+
+Top up wallet:
+
+
+
+`POST /api/wallet/top-up`
+
+
+
+Request body:
+
+
+
+```json
+
+{
+
+&#x20; "userId": 1,
+
+&#x20; "amount": 5
+
+}
+
+```
+
+
+
+\## Calls
+
+
+
+Start call:
+
+
+
+`POST /api/calls/start`
+
+
+
+Request body:
+
+
+
+```json
+
+{
+
+&#x20; "userId": 1,
+
+&#x20; "listenerId": 1
+
+}
+
+```
+
+
+
+Heartbeat:
+
+
+
+`POST /api/calls/heartbeat`
+
+
+
+Request body:
+
+
+
+```json
+
+{
+
+&#x20; "callId": 1
+
+}
+
+```
+
+
+
+End call:
+
+
+
+`POST /api/calls/{callId}/end`
+
+
+
+\## Billing Rules
+
+
+
+\- ₹1 is charged per started minute.
+
+\- A 61-second call costs ₹2.
+
+\- Repeated heartbeats within the same started minute do not cause duplicate charges.
+
+\- The server calculates charges and updates the wallet.
+
+\- The call automatically completes when the wallet balance reaches ₹0.
+
+
+
+\## Running the Mobile Application
+
+
+
+1\. Open a terminal in `pulse-mobile`.
+
+2\. Install dependencies:
+
+
+
+&#x20;  `npm install`
+
+
+
+3\. Start Expo for web:
+
+
+
+&#x20;  `npx expo start --web --port 8083 --clear`
+
+
+
+4\. Open `http://localhost:8083`.
+
+
+
+The backend must be running on port 8080.
+
+
+
+\## Running Backend Tests
+
+
+
+From the `pulse-backend` directory:
+
+
+
+`mvn clean test`
+
+
+
+\## Verified Scenarios
+
+
+
+\- Mock OTP login
+
+\- Wallet top-up
+
+\- Start call
+
+\- Heartbeat billing
+
+\- Duplicate heartbeat within the same started minute
+
+\- 61-second billing
+
+\- Manual call termination
+
+\- Automatic termination at zero balance
+
+\- Rejection of heartbeat after call completion
+
+
+
+\## Limitations
+
+
+
+\- Audio is mocked; no real audio streaming or WebRTC is implemented.
+
+\- OTP delivery is mocked; no SMS provider is integrated.
+
+\- Wallet top-up is simulated; no real payment gateway is integrated.
